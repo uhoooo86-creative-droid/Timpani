@@ -1,861 +1,754 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>BIG CAT 수업 캘린더 2026</title>
-<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Black+Han+Sans&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>BIGCAT ART TALK CALENDAR</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
-:root{
-  --paper:#FFFDF7;--ink:#1A1208;--muted:#8A7B6A;--line:#E8E0D0;--surf:#F5F0E8;
-  --c1:#E85D26;--c2:#3B82C4;--c3:#2AA876;--c4:#C4960A;--c5:#8B4DB8;
-  --red:#D94F3D;--green:#2AA876;--amber:#C4960A;
+/* ---------- Fonts (bundled, works offline) ---------- */
+@font-face { font-family: "NunitoLocal"; font-weight: 700; font-display: swap; src: url("assets/fonts/nunito-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "NunitoLocal"; font-weight: 800; font-display: swap; src: url("assets/fonts/nunito-latin-800-normal.woff2") format("woff2"); }
+@font-face { font-family: "NunitoLocal"; font-weight: 900; font-display: swap; src: url("assets/fonts/nunito-latin-900-normal.woff2") format("woff2"); }
+
+:root {
+  --ivory: #fbf7ee;
+  --ivory-2: #f4eddd;
+  --paper: #fffdf8;
+  --navy: #1c2a4a;
+  --navy-2: #2d3f66;
+  --gold: #c39a45;
+  --gold-2: #e2c27a;
+  --gold-soft: #f6ead0;
+  --line: #e6dcc6;
+  /* season accents (overwritten by JS) */
+  --s1: #8ec9e6;
+  --s2: #d8eef8;
+  --s-ink: #2f6f8f;
+  --font: "NunitoLocal", "Nunito", "Quicksand", "Arial Rounded MT Bold", "Varela Round", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
 }
-body{font-family:'Gowun Dodum',sans-serif;background:var(--paper);color:var(--ink);max-width:480px;margin:0 auto;padding-bottom:70px;}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: var(--ivory-2); }
+body { font-family: var(--font); color: var(--navy); -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+button { font-family: inherit; color: inherit; cursor: pointer; border: none; background: none; touch-action: manipulation; }
+button:focus { outline: none; }
+button:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
 
-/* NAV */
-.bnav{display:flex;border-top:1px solid var(--line);background:var(--paper);padding:4px 0 8px;position:sticky;bottom:0;z-index:40;}
-.bi{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;padding:5px 2px;border:none;background:transparent;font-family:'Gowun Dodum',sans-serif;}
-.bi-ic{font-size:20px;}
-.bi-lb{font-size:9px;color:var(--muted);}
-.bi.on .bi-lb{color:var(--c2);font-weight:500;}
-.bi-link{text-decoration:none;}
-.bi-link .bi-lb{color:var(--muted);}
-.bi-link:hover .bi-lb{color:var(--ink);}
+/* ---------- Stage: fixed design size, scaled to fit the screen ---------- */
+#viewport { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background:
+  radial-gradient(ellipse at center, var(--ivory) 0%, var(--ivory-2) 100%); }
+#stage { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; background: var(--ivory); overflow: hidden; }
+#stage.portrait { width: 900px; height: 1600px; }
 
-/* PAGES */
-.pg{display:none;padding:12px;}
-.pg.on{display:block;}
+/* ---------- START SCREEN ---------- */
+#startScreen { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  background:
+    radial-gradient(ellipse at 50% 40%, #fffdf6 0%, var(--ivory) 55%, var(--ivory-2) 100%);
+  z-index: 50; transition: opacity .45s ease; }
+#startScreen.hidden { opacity: 0; pointer-events: none; }
+.frame-outer { position: absolute; inset: 34px; border: 3px solid var(--gold); border-radius: 6px; pointer-events: none; }
+.frame-inner { position: absolute; inset: 48px; border: 1px solid var(--gold-2); border-radius: 4px; pointer-events: none; }
+.start-strip { display: flex; gap: 14px; margin-bottom: 46px; }
+.start-strip img { width: 74px; height: 105px; object-fit: cover; border-radius: 4px; border: 3px solid #fff; box-shadow: 0 4px 12px rgba(28,42,74,.18); background: var(--ivory-2); }
+.start-strip img:nth-child(odd) { transform: translateY(8px); }
+.eyebrow { font-size: 22px; font-weight: 800; letter-spacing: 8px; color: var(--gold); margin-bottom: 14px; }
+.start-title { font-size: 82px; font-weight: 900; letter-spacing: 3px; line-height: 1.05; color: var(--navy); }
+.start-title span { display: block; font-size: 58px; letter-spacing: 12px; color: var(--navy-2); margin-top: 8px; }
+.gold-rule { width: 260px; height: 3px; margin: 30px auto 24px; background: linear-gradient(90deg, transparent, var(--gold), transparent); position: relative; }
+.gold-rule::after { content: ""; position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; background: var(--gold); transform: translate(-50%,-50%) rotate(45deg); border: 3px solid var(--ivory); }
+.start-sub { font-size: 40px; font-weight: 800; color: var(--gold); letter-spacing: 1px; }
+#startBtn { margin-top: 52px; min-width: 360px; height: 120px; padding: 0 60px; border-radius: 70px; font-size: 54px; font-weight: 900; letter-spacing: 8px;
+  color: #fff; background: var(--navy); border: 5px solid var(--gold); box-shadow: 0 10px 0 #0f1830, 0 18px 30px rgba(28,42,74,.25); transition: transform .1s; }
+#startBtn:active { transform: translateY(6px); box-shadow: 0 4px 0 #0f1830, 0 8px 16px rgba(28,42,74,.25); }
+#stage.portrait .start-title { font-size: 64px; }
+#stage.portrait .start-title span { font-size: 44px; letter-spacing: 8px; }
+#stage.portrait .start-strip { flex-wrap: wrap; width: 560px; justify-content: center; }
 
-/* HEADER */
-.ph{display:flex;align-items:center;gap:8px;margin-bottom:14px;padding-top:4px;}
-.ph h1{font-family:'Black Han Sans',sans-serif;font-size:20px;flex:1;}
-.ph-sub{font-size:11px;color:var(--muted);margin-top:1px;}
-.nav-row{display:flex;align-items:center;gap:8px;margin-bottom:12px;padding-top:4px;}
-.nav-row h2{font-family:'Black Han Sans',sans-serif;font-size:17px;flex:1;text-align:center;}
+/* ---------- MAIN SCREEN LAYOUT ---------- */
+#mainScreen { position: absolute; inset: 0; overflow: hidden; display: grid; gap: 16px; padding: 16px;
+  grid-template-columns: 236px 524px minmax(0, 1fr);
+  grid-template-rows: 92px 1fr 112px;
+  grid-template-areas:
+    "brand image panel"
+    "months image panel"
+    "months controls controls";
+  background: linear-gradient(180deg, var(--ivory) 0%, var(--ivory) 70%, var(--s2) 100%);
+  transition: background .6s; }
+#stage.portrait #mainScreen {
+  grid-template-columns: 1fr;
+  grid-template-rows: 52px 600px 100px minmax(0, 1fr) 164px;
+  grid-template-areas: "brand" "image" "controls" "panel" "months"; }
 
-/* BUTTONS */
-.btn-pri{width:100%;padding:13px;background:var(--ink);color:var(--paper);border:none;border-radius:10px;font-family:'Black Han Sans',sans-serif;font-size:15px;cursor:pointer;letter-spacing:.5px;margin-top:6px;}
-.btn-sm{padding:7px 13px;border:1px solid var(--line);border-radius:8px;background:transparent;font-family:'Gowun Dodum',sans-serif;font-size:13px;cursor:pointer;color:var(--ink);}
-.btn-add{width:100%;padding:10px;border:1px dashed var(--line);border-radius:8px;background:transparent;font-family:'Gowun Dodum',sans-serif;font-size:13px;color:var(--muted);cursor:pointer;margin-bottom:8px;}
-.btn-del{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+/* brand */
+.brand { grid-area: brand; display: flex; flex-direction: column; justify-content: center; padding: 0 6px; }
+.brand b { font-size: 19px; font-weight: 900; letter-spacing: .5px; line-height: 1.15; color: var(--navy); white-space: nowrap; }
+.brand b::first-line { font-size: 30px; letter-spacing: 3px; }
+.brand small { font-size: 15px; font-weight: 800; color: var(--gold); letter-spacing: .5px; margin-top: 4px; white-space: nowrap; }
+#stage.portrait .brand b::first-line { font-size: 19px; letter-spacing: .5px; }
+#stage.portrait .brand { flex-direction: row; align-items: baseline; justify-content: center; gap: 18px; }
+#stage.portrait .brand b br { display: none; }
 
-/* CARDS */
-.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px;}
-.card-title{font-size:12px;color:var(--muted);letter-spacing:.5px;margin-bottom:10px;}
+/* months */
+.months { grid-area: months; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(6, 1fr); gap: 12px; }
+#stage.portrait .months { grid-template-columns: repeat(6, 1fr); grid-template-rows: 1fr 1fr; }
+.month-btn { border-radius: 18px; background: var(--paper); border: 3px solid var(--line); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
+  box-shadow: 0 4px 0 var(--line); transition: background .2s, border-color .2s, transform .08s, box-shadow .2s; }
+.month-btn .num { font-size: 40px; font-weight: 900; line-height: 1; color: var(--navy-2); }
+.month-btn .abbr { font-size: 22px; font-weight: 900; letter-spacing: 2px; color: #8a8270; margin-top: 2px; }
+.month-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); }
+.month-btn.active { background: #fffaf0; border: 5px solid var(--gold); box-shadow: 0 0 0 4px var(--gold-soft), 0 6px 14px rgba(195,154,69,.35); }
+.month-btn.active .num { color: var(--navy); }
+.month-btn.active .abbr { color: var(--gold); }
+.month-btn .dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 4px; opacity: .85; }
 
-/* FIELDS */
-.field{margin-bottom:10px;}
-.field label{display:block;font-size:11px;color:var(--muted);margin-bottom:4px;}
-.field input,.field textarea,.field select{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-family:'Gowun Dodum',sans-serif;font-size:14px;background:var(--paper);color:var(--ink);outline:none;}
-.field input:focus,.field textarea:focus{border-color:var(--c2);}
-.field textarea{resize:vertical;min-height:60px;}
-.inline-input{border:none;border-bottom:1px dashed var(--line);background:transparent;font-family:'Gowun Dodum',sans-serif;font-size:14px;outline:none;color:var(--ink);padding:2px 4px;}
+/* artwork */
+.art { grid-area: image; position: relative; border-radius: 10px; background: #fff; padding: 12px; border: 3px solid var(--gold);
+  box-shadow: 0 0 0 8px var(--paper), 0 0 0 10px var(--line), 0 16px 34px rgba(28,42,74,.22); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+#stage.portrait .art { width: 440px; justify-self: center; }
+.months, .art, .panel, .controls, .brand { min-width: 0; min-height: 0; }
+.art img { width: 100%; height: 100%; object-fit: contain; display: block; opacity: 0; transform: scale(.985); transition: opacity .55s ease, transform .55s ease; }
+.art img.show { opacity: 1; transform: none; }
+.img-error { position: absolute; inset: 20px; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px;
+  background: var(--ivory); border: 3px dashed var(--gold); border-radius: 8px; padding: 20px; font-size: 22px; font-weight: 800; color: var(--navy-2); }
+.img-error.show { display: flex; }
+.img-error code { font-family: var(--font); font-size: 24px; color: #b5482f; word-break: break-all; }
 
-/* DAY PILLS */
-.dpills{display:flex;gap:4px;flex-wrap:wrap;}
-.dp{width:33px;height:33px;border-radius:50%;border:1px solid var(--line);background:transparent;font-family:'Gowun Dodum',sans-serif;font-size:12px;cursor:pointer;color:var(--muted);display:flex;align-items:center;justify-content:center;}
-.dp.on{background:var(--ink);color:var(--paper);border-color:var(--ink);}
-.dp[data-d="0"].on{background:var(--red);border-color:var(--red);}
-.dp[data-d="6"].on{background:var(--c2);border-color:var(--c2);}
+/* panel */
+.panel { grid-area: panel; display: flex; flex-direction: column; gap: 14px; min-height: 0; overflow: hidden; }
+.panel-head { display: flex; align-items: center; gap: 12px; height: 92px; }
+.nav-btn { width: 84px; height: 84px; flex: 0 0 auto; border-radius: 50%; background: var(--navy); color: #fff; font-size: 40px; font-weight: 900; display: flex; align-items: center; justify-content: center;
+  border: 4px solid var(--gold); box-shadow: 0 5px 0 #0f1830; }
+.nav-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #0f1830; }
+.title-block { flex: 1; min-width: 0; text-align: center; }
+.month-title { font-size: 44px; overflow: hidden; font-weight: 900; line-height: 1.05; letter-spacing: 2px; white-space: nowrap; }
+.season-chip { display: inline-block; margin-top: 6px; padding: 3px 20px; border-radius: 30px; font-size: 22px; font-weight: 900; letter-spacing: 3px;
+  background: var(--s2); color: var(--s-ink); border: 2px solid var(--s1); }
+.tool-btn { height: 84px; width: 96px; flex: 0 0 auto; padding: 0 6px; border-radius: 18px; background: var(--paper); border: 3px solid var(--line); font-size: 17px; font-weight: 900; letter-spacing: 1px; line-height: 1.1;
+  box-shadow: 0 4px 0 var(--line); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.tool-btn .ic { font-size: 28px; line-height: 1; }
+.tool-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); }
 
-/* COLOR DOTS */
-.cdots{display:flex;gap:5px;flex-wrap:wrap;}
-.cdot{width:22px;height:22px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:transform .1s;}
-.cdot.on{border-color:var(--ink);transform:scale(1.15);}
+.art-info { background: var(--paper); border: 2px solid var(--line); border-left: 10px solid var(--s1); border-radius: 14px; padding: 12px 22px; transition: border-color .5s; }
+.art-info .label { font-size: 17px; font-weight: 900; letter-spacing: 3px; color: var(--gold); }
+.art-info .artwork { font-size: 34px; font-weight: 900; line-height: 1.15; }
+.art-info .artist { font-size: 26px; font-weight: 800; color: var(--navy-2); }
 
-/* WON CARD */
-.won-card{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden;}
-.won-header{display:flex;align-items:center;gap:8px;padding:12px 14px;background:var(--surf);}
-.won-dot{width:11px;height:11px;border-radius:50%;flex-shrink:0;}
-.won-title-input{flex:1;font-size:15px;font-weight:500;font-family:'Gowun Dodum',sans-serif;border:none;background:transparent;outline:none;color:var(--ink);}
-.won-body{padding:12px 14px;}
-.won-fields-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
+.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.tab { height: 84px; border-radius: 20px; font-size: 32px; font-weight: 900; letter-spacing: 3px; background: var(--paper); border: 3px solid var(--line); box-shadow: 0 5px 0 var(--line); color: var(--navy-2); }
+.tab:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--line); }
+.tab.on { background: var(--navy); color: #fff; border-color: var(--gold); box-shadow: 0 5px 0 #0f1830; }
+.tab .cnt { font-size: 22px; opacity: .75; margin-left: 6px; letter-spacing: 0; }
 
-/* CLASS GROUPS (반) */
-.class-list{margin-top:8px;}
-.class-row{display:flex;align-items:center;gap:6px;padding:7px 0;border-bottom:1px solid var(--line);}
-.class-row:last-child{border-bottom:none;}
-.class-badge{padding:3px 8px;border-radius:12px;font-size:11px;font-weight:500;flex-shrink:0;}
-.class-input{flex:1;font-size:13px;font-family:'Gowun Dodum',sans-serif;border:none;border-bottom:1px dashed var(--line);background:transparent;outline:none;color:var(--ink);padding:1px 3px;}
+.card { flex: 1; min-height: 0; background: #fff; border: 3px solid var(--line); border-top: 10px solid var(--s1); border-radius: 22px; padding: 18px 26px 20px;
+  display: flex; flex-direction: column; position: relative; transition: border-color .5s; }
+.card-top { display: flex; justify-content: space-between; align-items: center; height: 40px; }
+.card-kind { font-size: 20px; font-weight: 900; letter-spacing: 4px; color: var(--gold); }
+.dots { display: flex; gap: 10px; }
+.dots i { width: 18px; height: 18px; border-radius: 50%; background: var(--line); display: block; transition: background .3s, transform .3s; }
+.dots i.on { background: var(--navy); transform: scale(1.2); }
+.dots i.done { background: var(--gold-2); }
+.card-body { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 14px; position: relative; }
+.sentence { font-size: 52px; font-weight: 900; line-height: 1.22; color: var(--navy); max-width: 100%; }
+.sentence.anim, .question.anim { animation: rise .45s ease both; }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.question { font-size: 48px; font-weight: 900; line-height: 1.2; color: var(--navy); }
+.answer-slot { min-height: 90px; display: flex; align-items: center; justify-content: center; position: relative; }
+.answer { font-size: 66px; font-weight: 900; color: var(--s-ink); padding: 4px 34px; border-radius: 20px; background: var(--s2); border: 4px solid var(--gold); animation: pop .4s cubic-bezier(.3,1.6,.5,1) both; }
+@keyframes pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: scale(1); } }
+.show-answer { height: 92px; padding: 0 48px; border-radius: 50px; font-size: 36px; font-weight: 900; letter-spacing: 3px; color: var(--navy); background: var(--gold-2); border: 4px solid var(--gold); box-shadow: 0 6px 0 #a27c30; }
+.show-answer:active { transform: translateY(4px); box-shadow: 0 2px 0 #a27c30; }
+.card-foot { display: flex; justify-content: space-between; align-items: center; gap: 14px; height: 84px; }
+.foot-btn { height: 80px; padding: 0 30px; border-radius: 20px; font-size: 28px; font-weight: 900; letter-spacing: 2px; background: var(--paper); border: 3px solid var(--line); box-shadow: 0 4px 0 var(--line); color: var(--navy-2); }
+.foot-btn.primary { background: var(--navy); color: #fff; border-color: var(--gold); box-shadow: 0 5px 0 #0f1830; }
+.foot-btn:active { transform: translateY(3px); }
+.foot-btn:disabled { opacity: .35; pointer-events: none; }
+.counter { font-size: 26px; font-weight: 900; color: #9a917c; }
 
-/* WEEK */
-.week-strip{display:flex;gap:3px;overflow-x:auto;padding-bottom:2px;margin-bottom:4px;}
-.wday{flex:0 0 calc(100%/7 - 3px);min-width:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--paper);}
-.wday.today{border:2px solid var(--ink);}
-.wday-hd{padding:4px 2px;text-align:center;font-size:11px;font-weight:500;background:var(--ink);color:var(--paper);}
-.wday-hd.sun{background:var(--red);}
-.wday-hd.sat{background:var(--c2);}
-.wday-date{font-size:9px;opacity:.65;}
-.wday-body{padding:3px 2px;min-height:55px;}
-.lchip{padding:3px 4px;border-radius:5px;margin-bottom:2px;font-size:9px;border-left:2px solid transparent;background:var(--surf);cursor:pointer;user-select:none;}
-.lchip-name{font-size:10px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.lchip-meta{color:var(--muted);font-size:8px;}
-.wday-plus{text-align:center;font-size:16px;color:var(--muted);padding:2px;cursor:pointer;}
+/* sparkle burst (< 1s) */
+.burst { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; z-index: 5; }
+.burst span { position: absolute; left: 0; top: 0; font-size: 34px; color: var(--gold); line-height: 1; text-shadow: 0 0 8px rgba(226,194,122,.8);
+  animation: fly .8s ease-out forwards; }
+@keyframes fly { 0% { transform: translate(-50%,-50%) scale(.3); opacity: 1; } 70% { opacity: 1; } 100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.1) rotate(90deg); opacity: 0; } }
 
-/* MONTH */
-.dow-hdr{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:3px;}
-.dow-hdr span{text-align:center;font-size:11px;color:var(--muted);padding:3px 0;}
-.dow-hdr span:first-child{color:var(--red);}
-.dow-hdr span:last-child{color:var(--c2);}
-.mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;}
-.mcell{min-height:52px;border:0.5px solid var(--line);border-radius:5px;padding:3px 2px;background:var(--paper);position:relative;}
-.mcell.other{opacity:.22;}
-.mcell.today{border:1.5px solid var(--ink);}
-.mdate{font-size:10px;font-weight:500;color:var(--muted);margin-bottom:2px;}
-.mdate.sun{color:var(--red);}
-.mdate.sat{color:var(--c2);}
-.mchip{display:block;padding:2px 3px;border-radius:3px;font-size:8px;margin-bottom:1px;border-left:2px solid transparent;background:var(--surf);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;user-select:none;}
+/* controls */
+.controls { grid-area: controls; display: flex; align-items: center; gap: 14px; background: var(--paper); border: 3px solid var(--line); border-radius: 22px; padding: 0 16px; }
+#stage.portrait .controls { gap: 10px; padding: 0 12px; }
+.ctl { height: 84px; padding: 0 22px; border-radius: 18px; font-size: 26px; font-weight: 900; letter-spacing: 1px; white-space: nowrap; background: #fff; border: 3px solid var(--line); box-shadow: 0 4px 0 var(--line); }
+.ctl:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); }
+.ctl.play { background: var(--navy); color: #fff; border-color: var(--gold); box-shadow: 0 5px 0 #0f1830; }
+.ctl.loop-on { background: var(--gold-soft); border-color: var(--gold); color: var(--navy); }
+#stage.portrait .ctl { padding: 0 10px; font-size: 18px; height: 76px; letter-spacing: 0; }
+#stage.portrait .controls { gap: 8px; }
+#stage.portrait .vol { min-width: 0; gap: 8px; }
+#stage.portrait .vol .vnum { width: 54px; font-size: 20px; }
+#stage.portrait .status { width: 76px; }
+#stage.portrait .vol .vic { display: none; }
+#stage.portrait .status-text { font-size: 12px; }
+/* compact panel in portrait */
+#stage.portrait .panel { gap: 10px; }
+#stage.portrait .panel-head { height: 76px; gap: 10px; }
+#stage.portrait .nav-btn { width: 72px; height: 72px; font-size: 32px; }
+#stage.portrait .tool-btn { height: 72px; }
+#stage.portrait .art-info { padding: 8px 18px; }
+#stage.portrait .art-info .label { display: none; }
+#stage.portrait .art-info .artwork { font-size: 28px; }
+#stage.portrait .art-info .artist { font-size: 22px; }
+#stage.portrait .tab { height: 68px; font-size: 28px; }
+#stage.portrait .card { padding: 10px 20px 12px; }
+#stage.portrait .card-top { height: 30px; }
+#stage.portrait .card-body { gap: 8px; }
+#stage.portrait .sentence { font-size: 44px; }
+#stage.portrait .question { font-size: 40px; }
+#stage.portrait .answer { font-size: 52px; }
+#stage.portrait .show-answer { height: 78px; font-size: 30px; }
+#stage.portrait .answer-slot { min-height: 80px; }
+#stage.portrait .card-foot { height: 72px; }
+#stage.portrait .foot-btn { height: 68px; font-size: 24px; padding: 0 22px; }
+#stage.portrait .month-btn .num { font-size: 34px; }
+#stage.portrait .month-btn .abbr { font-size: 19px; }
+.vol { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 150px; }
+.vol .vic { font-size: 30px; }
+.vol .vnum { font-size: 24px; font-weight: 900; width: 66px; text-align: right; }
+input[type=range] { -webkit-appearance: none; appearance: none; flex: 1; height: 16px; border-radius: 10px; background: linear-gradient(90deg, var(--gold) var(--p,35%), var(--line) var(--p,35%)); outline: none; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 46px; height: 46px; border-radius: 50%; background: var(--navy); border: 5px solid var(--gold); cursor: pointer; }
+input[type=range]::-moz-range-thumb { width: 38px; height: 38px; border-radius: 50%; background: var(--navy); border: 5px solid var(--gold); cursor: pointer; }
+.status { width: 150px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+#stage.portrait .status { width: 110px; }
+.eq { display: flex; align-items: flex-end; gap: 5px; height: 36px; }
+.eq i { width: 8px; height: 8px; border-radius: 4px; background: var(--line); display: block; }
+.eq.playing i { background: var(--gold); animation: eq .9s ease-in-out infinite; }
+.eq.playing i:nth-child(2) { animation-delay: -.3s; } .eq.playing i:nth-child(3) { animation-delay: -.6s; } .eq.playing i:nth-child(4) { animation-delay: -.15s; } .eq.playing i:nth-child(5) { animation-delay: -.45s; }
+@keyframes eq { 0%,100% { height: 8px; } 50% { height: 34px; } }
+.status-text { font-size: 15px; font-weight: 800; color: #9a917c; letter-spacing: 1px; text-align: center; line-height: 1.1; }
+.status-text.err { color: #b5482f; }
 
-/* STATS */
-.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
-.sc{background:var(--surf);border-radius:8px;padding:11px;}
-.sc-lb{font-size:11px;color:var(--muted);margin-bottom:3px;}
-.sc-val{font-size:22px;font-weight:500;}
-.sc-sub{font-size:10px;color:var(--muted);margin-top:1px;}
-.bar-row{display:flex;align-items:center;gap:6px;margin-bottom:7px;}
-.bar-lb{font-size:11px;min-width:64px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.bar-tr{flex:1;height:9px;background:var(--surf);border-radius:5px;overflow:hidden;}
-.bar-fi{height:100%;border-radius:5px;}
-.bar-ct{font-size:10px;color:var(--muted);min-width:22px;text-align:right;}
-.mtabs{display:flex;gap:3px;flex-wrap:wrap;margin-bottom:12px;}
-.mtab{padding:5px 9px;border:0.5px solid var(--line);border-radius:16px;font-size:11px;cursor:pointer;background:var(--paper);color:var(--muted);font-family:'Gowun Dodum',sans-serif;}
-.mtab.on{background:var(--ink);color:var(--paper);border-color:var(--ink);}
-
-/* HISTORY */
-.wsel-row{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px;}
-.wsel{padding:6px 11px;border:0.5px solid var(--line);border-radius:16px;font-size:12px;cursor:pointer;background:var(--paper);color:var(--muted);font-family:'Gowun Dodum',sans-serif;border-left:3px solid transparent;}
-.wsel.on{color:var(--ink);font-weight:500;}
-.memo-row{display:flex;gap:6px;margin-bottom:10px;}
-.memo-row input{flex:1;border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-family:'Gowun Dodum',sans-serif;font-size:13px;background:var(--paper);color:var(--ink);outline:none;}
-.memo-row input:focus{border-color:var(--c2);}
-.memo-row button{padding:9px 13px;background:var(--ink);color:var(--paper);border:none;border-radius:8px;font-family:'Gowun Dodum',sans-serif;font-size:13px;cursor:pointer;}
-.hist-item{border-left:3px solid var(--line);padding:8px 10px;margin-bottom:7px;background:var(--surf);border-radius:0 8px 8px 0;cursor:pointer;}
-.hist-date{font-size:11px;color:var(--muted);margin-bottom:2px;}
-.hist-topic{font-size:14px;font-weight:500;margin-bottom:2px;}
-.hist-note{font-size:12px;color:var(--muted);}
-.hist-tags{display:flex;gap:3px;flex-wrap:wrap;margin-top:4px;}
-.htag{padding:2px 6px;border-radius:9px;font-size:9px;background:var(--paper);border:0.5px solid var(--line);}
-.empty{text-align:center;padding:36px 20px;color:var(--muted);font-size:13px;line-height:1.7;}
-
-/* STATUS */
-.sbadge{display:inline-block;padding:2px 7px;border-radius:10px;font-size:10px;margin-left:4px;}
-.sbadge.done{background:#E1F5EE;color:#0F6E56;}
-.sbadge.ready{background:#FAEEDA;color:#854F0B;}
-.sbadge.cancel{background:#FCEBEB;color:#A32D2D;}
-
-/* SYMBOLS */
-.sym-row{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px;}
-.sym-btn{padding:4px 7px;border:1px solid var(--line);border-radius:14px;background:transparent;font-size:14px;cursor:pointer;}
-.sym-btn.on{border-color:var(--c1);background:#FFF0E8;}
-
-/* ROUTINE */
-.rtn-box{background:var(--surf);border-radius:8px;padding:10px;}
-.rtn-item{display:flex;align-items:flex-start;gap:7px;padding:6px 0;border-bottom:0.5px solid var(--line);}
-.rtn-item:last-child{border-bottom:none;}
-.rchk{width:21px;height:21px;border-radius:50%;border:1.5px solid var(--line);background:var(--paper);cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;}
-.rchk.done{background:var(--green);border-color:var(--green);color:#fff;}
-.rchk-txt{font-size:13px;flex:1;}
-.rchk-txt.done{text-decoration:line-through;color:var(--muted);}
-.step-note-in{width:100%;border:none;border-bottom:1px dashed var(--line);background:transparent;font-family:'Gowun Dodum',sans-serif;font-size:11px;color:var(--muted);outline:none;padding:2px 0;margin-top:2px;}
-
-/* ── MODALS (in-flow overlay pattern) ── */
-.overlay{display:none;min-height:600px;align-items:flex-end;justify-content:center;}
-.overlay.open{display:flex;}
-
-/* DETAIL MODAL */
-.detail-modal{background:var(--paper);border-radius:16px 16px 0 0;width:100%;padding:18px;max-height:86vh;overflow-y:auto;}
-.modal-title{font-family:'Black Han Sans',sans-serif;font-size:18px;margin-bottom:2px;}
-.modal-sub{font-size:12px;color:var(--muted);margin-bottom:12px;}
-.status-btns{display:flex;gap:5px;margin-bottom:12px;}
-.st-btn{padding:7px 13px;border:0.5px solid var(--line);border-radius:8px;background:transparent;font-family:'Gowun Dodum',sans-serif;font-size:13px;cursor:pointer;color:var(--muted);}
-.st-btn.on.ready{background:#FAEEDA;color:#854F0B;border-color:#C4960A;}
-.st-btn.on.done{background:#E1F5EE;color:#0F6E56;border-color:#2AA876;}
-.st-btn.on.cancel{background:#FCEBEB;color:#A32D2D;border-color:#D94F3D;}
-.mbtns{display:flex;gap:8px;margin-top:12px;}
-.mb-close{padding:11px 18px;border:0.5px solid var(--line);border-radius:9px;background:transparent;font-family:'Gowun Dodum',sans-serif;font-size:13px;cursor:pointer;color:var(--muted);}
-.mb-save{flex:1;padding:11px;background:var(--ink);color:var(--paper);border:none;border-radius:9px;font-family:'Gowun Dodum',sans-serif;font-size:14px;cursor:pointer;}
-
-/* PREVIEW MODAL */
-.preview-modal{background:var(--paper);border-radius:16px 16px 0 0;width:100%;padding:18px;}
-.preview-won-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle;}
-.prev-section{margin-bottom:10px;}
-.prev-label{font-size:10px;color:var(--muted);letter-spacing:.5px;margin-bottom:4px;}
-.prev-val{font-size:14px;}
-.step-preview-row{display:flex;align-items:center;gap:7px;padding:4px 0;font-size:13px;}
-.step-tick{width:16px;height:16px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:9px;}
-.step-tick.done{background:var(--green);color:#fff;}
-.step-tick.undone{background:var(--surf);border:1px solid var(--line);}
-.prev-btns{display:flex;gap:7px;margin-top:14px;}
-.prev-edit{flex:1;padding:11px;background:var(--ink);color:var(--paper);border:none;border-radius:9px;font-family:'Gowun Dodum',sans-serif;font-size:13px;cursor:pointer;}
-.prev-close{padding:11px 16px;border:0.5px solid var(--line);border-radius:9px;background:transparent;font-family:'Gowun Dodum',sans-serif;font-size:13px;cursor:pointer;color:var(--muted);}
+/* fade for the panel content when switching months */
+.panel.swap .art-info, .panel.swap .card { animation: rise .45s ease both; }
 </style>
+</head>
+<body>
+<div id="viewport">
+  <div id="stage">
 
-<div class="pg on" id="pg-setup">
-  <div class="ph"><div><h1>🐱 원 설정</h1><div class="ph-sub">원과 반(연령)을 등록하세요</div></div></div>
-  <div id="won-list"></div>
-  <button class="btn-add" onclick="addWon()">＋ 원 추가</button>
-  <div style="font-size:11px;color:var(--muted);letter-spacing:.5px;margin-bottom:8px;margin-top:4px;">수업 루틴</div>
-  <div id="routine-list"></div>
-  <button class="btn-add" onclick="addRoutine()">＋ 루틴 추가</button>
-  <div id="alarm-section"></div>
-  <button class="btn-pri" onclick="saveAll()">저장 · 캘린더 적용</button>
-</div>
+    <!-- ================= START SCREEN ================= -->
+    <section id="startScreen" aria-label="Start screen">
+      <div class="frame-outer"></div><div class="frame-inner"></div>
+      <div class="start-strip" id="startStrip"></div>
+      <div class="eyebrow">BIGCAT ENGLISH · FINE ART</div>
+      <h1 class="start-title">BIGCAT<span>ART TALK CALENDAR</span></h1>
+      <div class="gold-rule"></div>
+      <p class="start-sub">Look, Listen, and Find!</p>
+      <button id="startBtn" type="button">START</button>
+    </section>
 
-<div class="pg" id="pg-weekly">
-  <div class="nav-row">
-    <button class="btn-sm" onclick="weekOff--;renderWeekly()">◀</button>
-    <h2 id="wtitle"></h2>
-    <button class="btn-sm" onclick="weekOff++;renderWeekly()">▶</button>
+    <!-- ================= MAIN SCREEN ================= -->
+    <section id="mainScreen" aria-label="Main screen">
+      <div class="brand"><b>BIGCAT<br> ART TALK CALENDAR</b><small>Look, Listen, and Find!</small></div>
+
+      <nav class="months" id="months" aria-label="Months"></nav>
+
+      <figure class="art">
+        <img id="artImg" alt="">
+        <div class="img-error" id="imgError">
+          <div>Image not found</div>
+          <code id="imgErrorName"></code>
+          <div style="font-size:18px;font-weight:700;">Please put the image file in this folder with this exact name.</div>
+        </div>
+      </figure>
+
+      <div class="panel" id="panel">
+        <div class="panel-head">
+          <button class="nav-btn" id="prevBtn" type="button" aria-label="Previous month">&#9664;</button>
+          <div class="title-block">
+            <div class="month-title" id="monthTitle">1 · JANUARY</div>
+            <div class="season-chip" id="seasonChip">WINTER</div>
+          </div>
+          <button class="nav-btn" id="nextBtn" type="button" aria-label="Next month">&#9654;</button>
+          <button class="tool-btn" id="fsBtn" type="button"><span class="ic">&#x26F6;</span><span id="fsLabel">FULL<br>SCREEN</span></button>
+          <button class="tool-btn" id="homeBtn" type="button"><span class="ic">&#x2302;</span>HOME</button>
+        </div>
+
+        <div class="art-info">
+          <div class="label">ARTWORK</div>
+          <div class="artwork" id="artTitle"></div>
+          <div class="artist" id="artArtist"></div>
+        </div>
+
+        <div class="tabs">
+          <button class="tab on" id="tabNarr" type="button">NARRATION</button>
+          <button class="tab" id="tabQ" type="button">QUESTIONS<span class="cnt">(3)</span></button>
+        </div>
+
+        <div class="card" id="card">
+          <div class="card-top"><span class="card-kind" id="cardKind">NARRATION</span><span class="dots" id="dots"></span></div>
+          <div class="card-body" id="cardBody"></div>
+          <div class="card-foot" id="cardFoot"></div>
+        </div>
+      </div>
+
+      <div class="controls" id="controls">
+        <button class="ctl play" id="playBtn" type="button">&#9654; PLAY SOUND</button>
+        <button class="ctl" id="stopBtn" type="button">&#9632; STOP</button>
+        <button class="ctl" id="replayBtn" type="button">&#8635; REPLAY</button>
+        <button class="ctl" id="loopBtn" type="button">LOOP OFF</button>
+        <div class="vol">
+          <span class="vic">&#128264;</span>
+          <input type="range" id="vol" min="0" max="100" value="35" aria-label="Volume">
+          <span class="vnum" id="volNum">35%</span>
+        </div>
+        <div class="status">
+          <div class="eq" id="eq"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="status-text" id="statusText">READY</div>
+        </div>
+      </div>
+    </section>
+
   </div>
-  <div class="week-strip" id="wstrip"></div>
-  <div style="font-size:11px;color:var(--muted);text-align:center;margin-top:6px;">탭: 기록 · 길게누름: 미리보기</div>
-</div>
-
-<div class="pg" id="pg-monthly">
-  <div class="nav-row">
-    <button class="btn-sm" onclick="prevMon()">◀</button>
-    <h2 id="mtitle"></h2>
-    <button class="btn-sm" onclick="nextMon()">▶</button>
-  </div>
-  <div class="dow-hdr"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
-  <div class="mgrid" id="mgrid"></div>
-  <div style="font-size:11px;color:var(--muted);text-align:center;margin-top:6px;">탭: 기록 · 길게누름: 미리보기</div>
-</div>
-
-<div class="pg" id="pg-stats">
-  <div class="ph"><div><h1>📊 수업 통계</h1><div class="ph-sub">2026년 진도 현황</div></div></div>
-  <div class="mtabs" id="stat-tabs"></div>
-  <div class="stat-grid" id="stat-summary"></div>
-  <div class="card"><div class="card-title">원별 수업 횟수</div><div id="stat-bars"></div></div>
-  <div class="card"><div class="card-title">루틴 완료율</div><div id="stat-rtn"></div></div>
-</div>
-
-<div class="pg" id="pg-hist">
-  <div class="ph"><div><h1>📝 학급 히스토리</h1><div class="ph-sub">원·반별 누적 수업 기록</div></div></div>
-  <div class="wsel-row" id="wsel-row"></div>
-  <div id="class-sel-row" style="margin-bottom:10px;display:flex;gap:5px;flex-wrap:wrap;"></div>
-  <div class="memo-row"><input id="memo-in" placeholder="빠른 메모 추가..." /><button onclick="addMemo()">추가</button></div>
-  <div id="hist-list"></div>
-</div>
-
-<!-- DETAIL MODAL -->
-<div class="overlay" id="detail-overlay" style="background:rgba(26,18,8,.5);">
-  <div class="detail-modal">
-    <div class="modal-title" id="dm-title"></div>
-    <div class="modal-sub" id="dm-sub"></div>
-    <div style="font-size:11px;color:var(--muted);margin-bottom:5px;">아이콘</div>
-    <div class="sym-row" id="dm-syms"></div>
-    <div class="field"><label>수업 주제</label><input id="dm-topic" placeholder="예) Unit 5 - Transport" /></div>
-    <div style="font-size:11px;color:var(--muted);margin-bottom:5px;">수업 상태</div>
-    <div class="status-btns" id="dm-status-btns">
-      <button class="st-btn on ready" data-s="ready" onclick="setSt('ready')">준비중</button>
-      <button class="st-btn" data-s="done" onclick="setSt('done')">완료</button>
-      <button class="st-btn" data-s="cancel" onclick="setSt('cancel')">취소</button>
-    </div>
-    <div style="font-size:11px;color:var(--muted);margin-bottom:6px;">수업 루틴 체크</div>
-    <div class="rtn-box" id="dm-rtn"></div>
-    <div class="field" style="margin-top:10px;"><label>비고 / 메모</label><textarea id="dm-note" rows="3" placeholder="준비물, 학생 반응, 다음 참고..."></textarea></div>
-    <div class="mbtns">
-      <button class="mb-close" onclick="closeDetail()">닫기</button>
-      <button class="mb-save" onclick="saveLesson()">저장</button>
-    </div>
-  </div>
-</div>
-
-<!-- PREVIEW MODAL -->
-<div class="overlay" id="prev-overlay" style="background:rgba(26,18,8,.5);">
-  <div class="preview-modal">
-    <div id="prev-content"></div>
-    <div class="prev-btns">
-      <button class="prev-close" onclick="closePrev()">닫기</button>
-      <button class="prev-edit" onclick="prevToEdit()">수정하기</button>
-    </div>
-  </div>
-</div>
-
-<div class="bnav">
-  <button class="bi on" onclick="nav('setup')"><span class="bi-ic">⚙️</span><span class="bi-lb">설정</span></button>
-  <button class="bi" onclick="nav('weekly')"><span class="bi-ic">📅</span><span class="bi-lb">주간</span></button>
-  <button class="bi" onclick="nav('monthly')"><span class="bi-ic">🗓️</span><span class="bi-lb">월간</span></button>
-  <button class="bi" onclick="nav('stats')"><span class="bi-ic">📊</span><span class="bi-lb">통계</span></button>
-  <button class="bi" onclick="nav('hist')"><span class="bi-ic">📝</span><span class="bi-lb">히스토리</span></button>
-  <a class="bi bi-link" href="https://uhoooo86-creative-droid.github.io/MBTI-teacher-s-Jukebox/" target="_blank" title="BIGCAT Jukebox">
-    <span class="bi-ic bi-play">
-      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <rect width="20" height="20" rx="4" fill="#FF0000"/>
-        <polygon points="7.5,5.5 7.5,14.5 15,10" fill="white"/>
-      </svg>
-    </span>
-    <span class="bi-lb">쥬크박스</span>
-  </a>
-  <a class="bi bi-link" href="https://uhoooo86-creative-droid.github.io/bigcat_spinner/" target="_blank" title="BIG CAT Game Spinner">
-    <span class="bi-ic">
-      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="10" cy="10" r="9" stroke="#E85D26" stroke-width="1.5" fill="none"/>
-        <path d="M10 10 L10 2 A8 8 0 0 1 17 14 Z" fill="#E85D26" opacity="0.85"/>
-        <path d="M10 10 L17 14 A8 8 0 0 1 3 14 Z" fill="#3B82C4" opacity="0.85"/>
-        <path d="M10 10 L3 14 A8 8 0 0 1 10 2 Z" fill="#2AA876" opacity="0.85"/>
-        <circle cx="10" cy="10" r="2.5" fill="white" stroke="#ccc" stroke-width="0.5"/>
-        <polygon points="10,1 9.2,3.5 10.8,3.5" fill="#1A1208"/>
-      </svg>
-    </span>
-    <span class="bi-lb">게임룰렛</span>
-  </a>
 </div>
 
 <script>
-/* ── DATA ── */
-const DAYS=['일','월','화','수','목','금','토'];
-const COLORS=['#E85D26','#3B82C4','#2AA876','#C4960A','#8B4DB8','#D94F3D','#0891B2','#BE185D'];
-const SYMS=['📚','✏️','🎵','🎮','🎯','🌟','🏆','💡','🎨','📝','🎤','🌈','🦁','🐯','🐧','🌸','⚡','🔔'];
-const SL={ready:'준비중',done:'완료',cancel:'취소'};
+(function () {
+  "use strict";
 
-let wons=[], routines=[], lessons={}, memos={};
-let weekOff=0, monIdx=new Date().getMonth(), statMon=new Date().getMonth();
-let histWonId=null, histClassId=null;
-let editKey=null, editWonId=null, editClassId=null;
-let curSt='ready', stepChecks=[], stepNotes=[];
-let prevKey=null, prevWonId=null;
+  /* =====================================================
+     DATA — images, sounds, narration, questions (by month)
+     ===================================================== */
+  var IMG = "assets/images/";
+  var AUD = "assets/audio/";
+  var CORRECT_SOUND = AUD + "correct_sparkle.mp3";
 
-/* ── DATE HELPERS ── */
-// getSunday: returns the Sunday that starts the week `off` weeks from current week
-function getSunday(off){
-  const now=new Date();
-  const dow=now.getDay(); // 0=Sun ... 6=Sat
-  const sun=new Date(now);
-  sun.setDate(now.getDate()-dow+off*7); // back to this week's Sunday
-  sun.setHours(0,0,0,0);
-  return sun;
-}
-function dk(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
-function todayDk(){return dk(new Date());}
+  var SEASONS = {
+    WINTER: { s1: "#8ec9e6", s2: "#e3f2fa", ink: "#2c6787" },             // icy blue
+    SPRING: { s1: "#f0a9bd", s2: "#eef6e4", ink: "#4f7d3a" },             // soft pink & green
+    SUMMER: { s1: "#4fc4c0", s2: "#fdf3c9", ink: "#1f7f7b" },             // aqua & yellow
+    AUTUMN: { s1: "#df8a3c", s2: "#f7e6d3", ink: "#8b5a2b" }              // orange & warm brown
+  };
 
-/* ── LESSON KEY ── includes classId ── */
-// key format: YYYY-MM-DD_wonId_classId
-function lkey(dateStr,wonId,classId){return `${dateStr}_${wonId}_${classId}`;}
-function parseLkey(k){const p=k.split('_');return{date:p[0],wonId:parseInt(p[1]),classId:parseInt(p[2])};}
-
-/* ── DEFAULTS ── */
-function initDefaults(){
-  wons=[
-    {id:1,name:'햇살어린이집',days:[1,3],color:COLORS[0],
-     classes:[{id:11,age:'6세',time:'10:00'},{id:12,age:'5세',time:'11:00'}]},
-    {id:2,name:'별빛유치원',days:[2,4],color:COLORS[1],
-     classes:[{id:21,age:'7세',time:'13:00'}]},
+  var MONTHS = [
+    { abbr: "JAN", name: "JANUARY", season: "WINTER", img: "01_january.png", snd: "01_winter_bird.mp3",
+      artist: "Claude Monet", title: "The Magpie",
+      narration: ["It is winter.", "Everything is covered with white snow.", "A little magpie is sitting on the gate.", "It is a quiet winter day."],
+      questions: [["What season is it?", "Winter."], ["What color is the snow?", "White."], ["Can you find the little bird?", "Yes!"]] },
+    { abbr: "FEB", name: "FEBRUARY", season: "WINTER", img: "02_february.png", snd: "02_magic_sparkle.mp3",
+      artist: "Gustav Klimt", title: "The Kiss",
+      narration: ["Look at the beautiful golden picture.", "Two people are giving each other a warm hug.", "They look happy and loved."],
+      questions: [["What color do you see?", "Gold."], ["Are they hugging?", "Yes, they are."], ["Can you find the flowers?", "Yes!"]] },
+    { abbr: "MAR", name: "MARCH", season: "SPRING", img: "03_march.png", snd: "03_spring_birds.mp3",
+      artist: "Vincent van Gogh", title: "Almond Blossom",
+      narration: ["Spring is here!", "White flowers are blooming on the tree.", "The sky is bright blue.", "The little flowers say, “Hello, spring!”"],
+      questions: [["What season is it?", "Spring."], ["What color is the sky?", "Blue."], ["Can you see the flowers?", "Yes!"]] },
+    { abbr: "APR", name: "APRIL", season: "SPRING", img: "04_april.png", snd: "04_rain_umbrella.mp3",
+      artist: "Pierre-Auguste Renoir", title: "The Umbrellas",
+      narration: ["It is a rainy spring day.", "Many people are walking with umbrellas.", "Open your umbrella—splash, splash, splash!"],
+      questions: [["Is it sunny or rainy?", "Rainy."], ["What are they holding?", "Umbrellas."], ["Can you find a blue umbrella?", "Yes!"]] },
+    { abbr: "MAY", name: "MAY", season: "SPRING", img: "05_may.png", snd: "05_bee_garden.mp3",
+      artist: "Alphonse Mucha", title: "Flower",
+      narration: ["Beautiful flowers are everywhere.", "The woman looks like a spring fairy.", "The flowers are colorful and beautiful."],
+      questions: [["Can you see a woman?", "Yes!"], ["Can you find the flowers?", "Yes!"], ["Are there many flowers?", "Yes, there are."]] },
+    { abbr: "JUN", name: "JUNE", season: "SUMMER", img: "06_june.png", snd: "06_pond_water.mp3",
+      artist: "Claude Monet", title: "Water Lilies",
+      narration: ["It is a peaceful summer pond.", "Water lilies are floating on the water.", "The water shines with beautiful colors."],
+      questions: [["Is this a pond or a road?", "A pond."], ["Can you see the flowers?", "Yes!"], ["Are the flowers floating?", "Yes, they are."]] },
+    { abbr: "JUL", name: "JULY", season: "SUMMER", img: "07_july.png", snd: "07_river_birds.mp3",
+      artist: "Georges Seurat", title: "Bathers at Asnières",
+      narration: ["It is a hot summer day.", "People are resting by the river.", "They are enjoying the water."],
+      questions: [["What season is it?", "Summer."], ["Can you see the river?", "Yes!"], ["Are the people near the water?", "Yes, they are."]] },
+    { abbr: "AUG", name: "AUGUST", season: "SUMMER", img: "08_august.png", snd: "08_beach_children.mp3",
+      artist: "Joaquín Sorolla", title: "Children Running on the Beach",
+      narration: ["The sun is shining brightly.", "The children are running on the beach.", "Splash, splash! They look happy."],
+      questions: [["Where are the children?", "At the beach."], ["Are they walking or running?", "Running."], ["Can you see the sea?", "Yes!"]] },
+    { abbr: "SEP", name: "SEPTEMBER", season: "AUTUMN", img: "09_september.png", snd: "09_hay_footsteps.mp3",
+      artist: "Claude Monet", title: "Haystacks",
+      narration: ["Autumn is coming.", "Big haystacks are standing in the field.", "The warm sunlight makes them glow like gold."],
+      questions: [["What season is it?", "Autumn."], ["Can you find the haystacks?", "Yes!"], ["Are they in a field?", "Yes, they are."]] },
+    { abbr: "OCT", name: "OCTOBER", season: "AUTUMN", img: "10_october.png", snd: "10_fruit_crunch.mp3",
+      artist: "Paul Cézanne", title: "Apples and Oranges",
+      narration: ["Look at the delicious fruit!", "There are apples and oranges on the table.", "The fruit has many colors and shapes."],
+      questions: [["Can you find an apple?", "Yes!"], ["Can you find an orange?", "Yes!"], ["Is the fruit on the table?", "Yes, it is."]] },
+    { abbr: "NOV", name: "NOVEMBER", season: "AUTUMN", img: "11_november.png", snd: "11_grass_harvest.mp3",
+      artist: "Jean-François Millet", title: "The Gleaners",
+      narration: ["It is harvest time.", "Three women are picking up grain.", "They are working together in the golden field."],
+      questions: [["How many women can you see?", "Three."], ["Are they standing or bending down?", "Bending down."], ["Are they in a field?", "Yes, they are."]] },
+    { abbr: "DEC", name: "DECEMBER", season: "WINTER", img: "12_december.png", snd: "12_snow_footsteps.mp3",
+      artist: "Pieter Bruegel the Elder", title: "Hunters in the Snow",
+      narration: ["Winter has come again.", "Snow covers the village and mountains.", "People are skating on the ice."],
+      questions: [["What season is it?", "Winter."], ["Can you find the dogs?", "Yes!"], ["Are people skating on the ice?", "Yes, they are."]] }
   ];
-  routines=[{id:1,name:'기본 루틴',steps:['Greeting & Warm-up','Song / Chant','Story & Target Language','Activity / Game','Review & Goodbye']}];
-  renderSetup();
-}
 
-/* ── SETUP ── */
-function renderSetup(){
-  document.getElementById('won-list').innerHTML=wons.map((w,wi)=>`
-    <div class="won-card">
-      <div class="won-header" style="border-bottom:1px solid ${w.color}30;">
-        <div class="won-dot" style="background:${w.color}"></div>
-        <input class="won-title-input" value="${w.name}" onchange="wons[${wi}].name=this.value" placeholder="원명" />
-        <button class="btn-del" onclick="wons.splice(${wi},1);renderSetup()">×</button>
-      </div>
-      <div class="won-body">
-        <div style="font-size:11px;color:var(--muted);margin-bottom:6px;">방문 요일</div>
-        <div class="dpills" style="margin-bottom:10px;">
-          ${DAYS.map((d,di)=>`<button class="dp${w.days.includes(di)?' on':''}" data-d="${di}" onclick="toggleDay(${wi},${di})">${d}</button>`).join('')}
-        </div>
-        <div style="font-size:11px;color:var(--muted);margin-bottom:5px;">색상</div>
-        <div class="cdots" style="margin-bottom:10px;">
-          ${COLORS.map(c=>`<div class="cdot${w.color===c?' on':''}" style="background:${c}" onclick="wons[${wi}].color='${c}';renderSetup()"></div>`).join('')}
-        </div>
-        <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">반 / 연령 · 시간</div>
-        <div class="class-list">
-          ${(w.classes||[]).map((cl,ci)=>`
-            <div class="class-row">
-              <span class="class-badge" style="background:${w.color}20;color:${w.color}">${cl.age||'연령'}</span>
-              <input class="class-input" value="${cl.age}" placeholder="예) 7세" onchange="wons[${wi}].classes[${ci}].age=this.value;renderSetup()" style="max-width:60px;" />
-              <input class="class-input" value="${cl.time}" placeholder="10:00" onchange="wons[${wi}].classes[${ci}].time=this.value" style="max-width:60px;" />
-              <button class="btn-del" style="width:22px;height:22px;font-size:13px;" onclick="wons[${wi}].classes.splice(${ci},1);renderSetup()">×</button>
-            </div>`).join('')}
-        </div>
-        <button style="border:none;background:transparent;font-size:12px;color:var(--muted);cursor:pointer;margin-top:6px;padding:2px 0;" onclick="addClassToWon(${wi})">＋ 반 추가</button>
-      </div>
-    </div>`).join('');
+  /* =====================================================
+     HELPERS
+     ===================================================== */
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
-  renderAlarmSettings();
-  document.getElementById('routine-list').innerHTML=routines.map((r,ri)=>`
-    <div class="card" style="margin-bottom:8px;">
-      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
-        <span style="font-size:15px;">📋</span>
-        <input class="inline-input" value="${r.name}" onchange="routines[${ri}].name=this.value" style="flex:1;font-size:14px;font-weight:500;" />
-        <button class="btn-del" onclick="routines.splice(${ri},1);renderSetup()">×</button>
-      </div>
-      ${r.steps.map((s,si)=>`
-        <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;">
-          <div style="width:19px;height:19px;border-radius:50%;background:var(--ink);color:var(--paper);font-size:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${si+1}</div>
-          <input class="inline-input" value="${s}" onchange="routines[${ri}].steps[${si}]=this.value" style="flex:1;font-size:13px;" />
-          <button class="btn-del" style="width:20px;height:20px;font-size:12px;" onclick="routines[${ri}].steps.splice(${si},1);renderSetup()">×</button>
-        </div>`).join('')}
-      <button style="border:none;background:transparent;font-size:12px;color:var(--muted);cursor:pointer;padding:2px 0;margin-top:2px;" onclick="routines[${ri}].steps.push('새 단계');renderSetup()">＋ 단계 추가</button>
-    </div>`).join('');
-}
+  var stage = $("stage");
 
-function toggleDay(wi,di){const i=wons[wi].days.indexOf(di);i===-1?wons[wi].days.push(di):wons[wi].days.splice(i,1);renderSetup();}
-function addWon(){wons.push({id:Date.now(),name:'',days:[],color:COLORS[wons.length%COLORS.length],classes:[{id:Date.now()+1,age:'',time:''}]});renderSetup();}
-function addClassToWon(wi){wons[wi].classes.push({id:Date.now(),age:'',time:''});renderSetup();}
-function addRoutine(){routines.push({id:Date.now(),name:'새 루틴',steps:['Greeting','Activity','Review']});renderSetup();}
-/* ── LOCALSTORAGE ── */
-function saveAll(){
-  try{
-    localStorage.setItem('bc_wons',JSON.stringify(wons));
-    localStorage.setItem('bc_routines',JSON.stringify(routines));
-    localStorage.setItem('bc_lessons',JSON.stringify(lessons));
-    localStorage.setItem('bc_memos',JSON.stringify(memos));
-    localStorage.setItem('bc_alarmCfg',JSON.stringify(alarmCfg));
-  }catch(e){console.warn('save failed',e);}
-  renderWeekly();renderMonthly();renderStats();renderHistPage();
-  scheduleAlarmCheck();
-  const btn=document.querySelector('.btn-pri');
-  if(btn){const orig=btn.textContent;btn.textContent='✅ 저장 완료!';setTimeout(()=>btn.textContent=orig,1800);}
-  nav('weekly');
-}
-function loadAll(){
-  try{
-    const w=localStorage.getItem('bc_wons');
-    const r=localStorage.getItem('bc_routines');
-    const l=localStorage.getItem('bc_lessons');
-    const m=localStorage.getItem('bc_memos');
-    const a=localStorage.getItem('bc_alarmCfg');
-    if(w)wons=JSON.parse(w);
-    if(r)routines=JSON.parse(r);
-    if(l)lessons=JSON.parse(l);
-    if(m)memos=JSON.parse(m);
-    if(a)alarmCfg=JSON.parse(a);
-    return !!(w||r);
-  }catch(e){return false;}
-}
-function autoSave(){
-  try{
-    localStorage.setItem('bc_lessons',JSON.stringify(lessons));
-    localStorage.setItem('bc_memos',JSON.stringify(memos));
-  }catch(e){}
-}
-
-/* ── ALARM SYSTEM ── */
-let alarmCfg={enabled:true,before1440:true,before60:true,before30:true};
-let alarmTimer=null;
-let firedAlarms=new Set();
-
-function renderAlarmSettings(){
-  const sec=document.getElementById('alarm-section');
-  if(!sec)return;
-  sec.innerHTML=`
-    <div style="font-size:11px;color:var(--muted);letter-spacing:.5px;margin-bottom:8px;margin-top:4px;">🔔 알람 설정</div>
-    <div class="card" style="margin-bottom:8px;">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-        <span style="font-size:14px;font-weight:500;">알람 사용</span>
-        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
-          <input type="checkbox" id="alm-enabled" ${alarmCfg.enabled?'checked':''} onchange="alarmCfg.enabled=this.checked;renderAlarmSettings();" style="width:18px;height:18px;cursor:pointer;" />
-          <span style="font-size:13px;color:var(--muted);">${alarmCfg.enabled?'켜짐':'꺼짐'}</span>
-        </label>
-      </div>
-      <div style="font-size:11px;color:var(--muted);margin-bottom:10px;line-height:1.6;padding:8px;background:var(--surf);border-radius:6px;">앱이 <b>열려있을 때</b> 수업 전 알람이 울려요<br>아래 버튼으로 알림 권한을 먼저 허용해주세요</div>
-      ${alarmCfg.enabled?`
-      <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:12px;">
-        <label style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;">
-          <div><span style="font-size:14px;">📅 하루 전 알람</span><div style="font-size:11px;color:var(--muted);">전날 같은 시간에 알림</div></div>
-          <input type="checkbox" ${alarmCfg.before1440?'checked':''} onchange="alarmCfg.before1440=this.checked;" style="width:18px;height:18px;cursor:pointer;" />
-        </label>
-        <label style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;">
-          <div><span style="font-size:14px;">⏰ 1시간 전 알람</span><div style="font-size:11px;color:var(--muted);">수업 60분 전 알림</div></div>
-          <input type="checkbox" ${alarmCfg.before60?'checked':''} onchange="alarmCfg.before60=this.checked;" style="width:18px;height:18px;cursor:pointer;" />
-        </label>
-        <label style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;">
-          <div><span style="font-size:14px;">⏱️ 30분 전 알람</span><div style="font-size:11px;color:var(--muted);">수업 30분 전 알림</div></div>
-          <input type="checkbox" ${alarmCfg.before30?'checked':''} onchange="alarmCfg.before30=this.checked;" style="width:18px;height:18px;cursor:pointer;" />
-        </label>
-      </div>
-      <button onclick="requestNotifPerm()" style="width:100%;padding:10px;border:1px solid var(--c2);border-radius:8px;background:#EEF4FF;font-family:'Gowun Dodum',sans-serif;font-size:13px;cursor:pointer;color:var(--c2);">🔔 알림 권한 허용하기</button>
-      `:''}
-    </div>`;
-}
-
-async function requestNotifPerm(){
-  if(!('Notification' in window)){alert('이 브라우저는 알림을 지원하지 않아요');return;}
-  const perm=await Notification.requestPermission();
-  if(perm==='granted'){
-    new Notification('BIG CAT 캘린더 🐱',{body:'알람이 설정되었어요! 수업 화이팅!'});
-    scheduleAlarmCheck();
-  }else{
-    alert('알림 권한이 거부되었어요.\n브라우저 설정 > 사이트 설정에서 알림을 허용해주세요.');
+  /* ---------- Scale the 16:9 stage to fit any screen ---------- */
+  function fit() {
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var portrait = vw / vh < 1;               // tall tablets / phones → stacked layout
+    stage.classList.toggle("portrait", portrait);
+    var W = portrait ? 900 : 1600, H = portrait ? 1600 : 900;
+    var s = Math.min(vw / W, vh / H);
+    var x = (vw - W * s) / 2, y = (vh - H * s) / 2;
+    stage.style.transform = "translate(" + x + "px," + y + "px) scale(" + s + ")";
+    fitTitle();
   }
-}
-
-function scheduleAlarmCheck(){
-  if(alarmTimer)clearInterval(alarmTimer);
-  if(!alarmCfg.enabled)return;
-  checkAlarms();
-  alarmTimer=setInterval(checkAlarms,30000);
-}
-
-function checkAlarms(){
-  if(!alarmCfg.enabled)return;
-  if(!('Notification' in window)||Notification.permission!=='granted')return;
-  const now=new Date();
-  const nowMin=now.getHours()*60+now.getMinutes();
-  const todayStr=dk(now);
-  const tomorrow=new Date(now);tomorrow.setDate(now.getDate()+1);
-  const tomorrowStr=dk(tomorrow);
-  const checks=[
-    {key:'1440',minsBefore:1440,enabled:alarmCfg.before1440,label:'내일 수업 하루 전'},
-    {key:'60',minsBefore:60,enabled:alarmCfg.before60,label:'1시간 후 수업'},
-    {key:'30',minsBefore:30,enabled:alarmCfg.before30,label:'30분 후 수업'},
-  ];
-  wons.forEach(w=>{
-    (w.classes||[]).forEach(cl=>{
-      if(!cl.time)return;
-      const [hh,mm]=(cl.time).split(':').map(Number);
-      const classMin=hh*60+mm;
-      checks.forEach(({key,minsBefore,enabled,label})=>{
-        if(!enabled)return;
-        const targetDateStr=minsBefore>=1440?tomorrowStr:todayStr;
-        if(!w.days.includes(new Date(targetDateStr+'T12:00:00').getDay()))return;
-        const alarmId=`${key}_${targetDateStr}_${w.id}_${cl.id}`;
-        if(firedAlarms.has(alarmId))return;
-        const alarmMin=classMin-minsBefore+(minsBefore>=1440?1440:0);
-        const matchMin=minsBefore>=1440?(classMin):(classMin-minsBefore);
-        if(nowMin===matchMin){
-          firedAlarms.add(alarmId);
-          new Notification(`🐱 ${label}`,{
-            body:`${w.name} ${cl.age} · ${cl.time}\n수업을 준비하세요!`,
-            tag:alarmId,
-          });
-          playBeep();
-        }
-      });
-    });
+  window.addEventListener("resize", fit);
+  // overflow:hidden boxes can still be scrolled by focus/click → always snap back
+  [stage, document.getElementById("viewport")].forEach(function (n) {
+    n.addEventListener("scroll", function () { n.scrollTop = 0; n.scrollLeft = 0; });
   });
-  if(now.getHours()===0&&now.getMinutes()<1)firedAlarms.clear();
-}
+  function fitTitle() {
+    var t = document.getElementById("monthTitle"); if (!t) return;
+    var size = stage.classList.contains("portrait") ? 40 : 44;
+    t.style.fontSize = size + "px";
+    while (t.scrollWidth > t.clientWidth + 1 && size > 22) { size -= 2; t.style.fontSize = size + "px"; }
+  }
+  window.addEventListener("orientationchange", function () { setTimeout(fit, 200); });
+  fit();
 
-function playBeep(){
-  try{
-    const ctx=new(window.AudioContext||window.webkitAudioContext)();
-    [0,0.3,0.6].forEach((t,i)=>{
-      const o=ctx.createOscillator(),g=ctx.createGain();
-      o.connect(g);g.connect(ctx.destination);
-      o.frequency.value=i===2?1046:880;
-      g.gain.setValueAtTime(0.25,ctx.currentTime+t);
-      g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+t+0.28);
-      o.start(ctx.currentTime+t);o.stop(ctx.currentTime+t+0.3);
+  /* =====================================================
+     AUDIO ENGINE
+     Two reusable <audio> elements only (one for the month
+     sound, one for the correct-answer sparkle) → sounds can
+     never stack up, even with very fast clicking.
+     ===================================================== */
+  var SILENT = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
+  var bg = new Audio();  bg.preload = "auto";
+  var fx = new Audio();  fx.preload = "auto";
+  var audioUnlocked = false;
+  var volume = 0.35;           // default 35 %
+  var loopOn = false;
+  var duckTimer = null;
+  var currentSrc = "";
+  var bgMissing = false;
+
+  function unlockAudio() {      // called from the START click (user gesture)
+    if (audioUnlocked) return;
+    audioUnlocked = true;
+    [bg, fx].forEach(function (a) {
+      try {
+        a.src = SILENT; a.volume = 0;
+        var p = a.play();
+        if (p && p.then) p.then(function () { a.pause(); }).catch(function () {});
+      } catch (e) {}
     });
-  }catch(e){}
-}
-
-/* ── WEEKLY ── */
-function renderWeekly(){
-  const sun=getSunday(weekOff);
-  // build 7 days starting from Sunday
-  const days=Array.from({length:7},(_,i)=>{const d=new Date(sun);d.setDate(sun.getDate()+i);return d;});
-  document.getElementById('wtitle').textContent=`${days[0].getMonth()+1}/${days[0].getDate()} — ${days[6].getMonth()+1}/${days[6].getDate()}`;
-
-  const strip=document.getElementById('wstrip');
-  strip.innerHTML=days.map((d)=>{
-    const dow=d.getDay(); // 0=Sun,1=Mon,...,6=Sat
-    const hdCls=dow===0?'sun':dow===6?'sat':'';
-    const key=dk(d);
-    const isToday=key===todayDk();
-    // get all classes for this day
-    const chips=[];
-    wons.filter(w=>w.days.includes(dow)).forEach(w=>{
-      (w.classes||[]).forEach(cl=>{
-        const k=lkey(key,w.id,cl.id);
-        const l=lessons[k]||{};
-        const stDot=l.status==='done'?'🟢':l.status==='cancel'?'🔴':'';
-        chips.push(`<div class="lchip" style="border-left-color:${w.color};background:${w.color}18;"
-          data-lk="${k}" data-wid="${w.id}" data-cid="${cl.id}"
-          ontouchstart="startPress(this,'${k}','${w.id}','${cl.id}')"
-          ontouchend="endPress()"
-          ontouchmove="cancelPress()"
-          onclick="handleTap(event,'${k}','${w.id}','${cl.id}')">
-          <div class="lchip-name">${l.icon||'📚'} ${w.name}${stDot}</div>
-          <div class="lchip-meta">${cl.age} · ${cl.time}</div>
-          ${l.topic?`<div style="font-size:8px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${l.topic}</div>`:''}
-        </div>`);
-      });
-    });
-    return `<div class="wday${isToday?' today':''}">
-      <div class="wday-hd ${hdCls}">
-        <div>${DAYS[dow]}</div>
-        <div class="wday-date">${d.getMonth()+1}/${d.getDate()}</div>
-      </div>
-      <div class="wday-body">
-        ${chips.join('')}
-        <div class="wday-plus" onclick="openDetailNew('${key}')">+</div>
-      </div>
-    </div>`;
-  }).join('');
-}
-
-/* ── MONTHLY ── */
-function renderMonthly(){
-  const year=2026, m=monIdx;
-  document.getElementById('mtitle').textContent=`${m+1}월`;
-  const first=new Date(year,m,1);
-  const lastDate=new Date(year,m+1,0).getDate();
-  const startDow=first.getDay(); // day of week of 1st (0=Sun)
-  const cells=[];
-  // fill leading empty cells
-  for(let i=0;i<startDow;i++){const d=new Date(year,m,1-startDow+i);cells.push({d,other:true});}
-  for(let d=1;d<=lastDate;d++)cells.push({d:new Date(year,m,d),other:false});
-  while(cells.length%7!==0){const prev=cells[cells.length-1].d;const nd=new Date(prev);nd.setDate(prev.getDate()+1);cells.push({d:nd,other:true});}
-
-  const ts=todayDk();
-  document.getElementById('mgrid').innerHTML=cells.map(({d,other})=>{
-    const dow=d.getDay(),key=dk(d),isT=key===ts;
-    const dayChips=[];
-    if(!other){
-      wons.filter(w=>w.days.includes(dow)).forEach(w=>{
-        (w.classes||[]).forEach(cl=>{
-          const k=lkey(key,w.id,cl.id);
-          const l=lessons[k]||{};
-          dayChips.push(`<div class="mchip" style="border-left-color:${w.color};background:${w.color}18;"
-            data-lk="${k}"
-            ontouchstart="startPress(this,'${k}','${w.id}','${cl.id}')"
-            ontouchend="endPress()"
-            ontouchmove="cancelPress()"
-            onclick="handleTap(event,'${k}','${w.id}','${cl.id}')">${l.icon||'📚'} ${w.name}</div>`);
-        });
-      });
-    }
-    return `<div class="mcell${other?' other':''}${isT?' today':''}">
-      <div class="mdate${dow===0?' sun':dow===6?' sat':''}">${d.getDate()}</div>
-      ${dayChips.join('')}
-    </div>`;
-  }).join('');
-}
-function prevMon(){if(monIdx>0){monIdx--;renderMonthly();}}
-function nextMon(){if(monIdx<11){monIdx++;renderMonthly();}}
-
-/* ── LONG PRESS ── */
-let pressTimer=null, pressTarget=null;
-function startPress(el,k,wid,cid){
-  pressTarget={k,wid,cid};
-  pressTimer=setTimeout(()=>{openPreview(k,wid,cid);pressTimer=null;},500);
-}
-function endPress(){if(pressTimer){clearTimeout(pressTimer);pressTimer=null;}}
-function cancelPress(){if(pressTimer){clearTimeout(pressTimer);pressTimer=null;}}
-function handleTap(e,k,wid,cid){if(pressTimer){clearTimeout(pressTimer);pressTimer=null;openDetail(k,wid,cid);}else if(!document.getElementById('prev-overlay').classList.contains('open')){openDetail(k,wid,cid);}}
-
-/* ── PREVIEW MODAL ── */
-function openPreview(k,wid,cid){
-  prevKey=k;prevWonId=wid;
-  const{date}=parseLkey(k);
-  const w=wons.find(x=>x.id===parseInt(wid));
-  const cl=(w?.classes||[]).find(c=>c.id===parseInt(cid));
-  const l=lessons[k]||{};
-  const d=new Date(date);
-  const r=routines[0];
-  const sc=l.status||'ready';
-
-  let html=`<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
-    <span style="font-size:22px;">${l.icon||'📚'}</span>
-    <div>
-      <div style="font-family:'Black Han Sans',sans-serif;font-size:17px;">${w?w.name:''} <span style="font-size:13px;font-weight:400;">${cl?cl.age:''}</span></div>
-      <div style="font-size:12px;color:var(--muted);">${d.getMonth()+1}월 ${d.getDate()}일 (${DAYS[d.getDay()]}) · ${cl?cl.time:''} <span class="sbadge ${sc}">${SL[sc]}</span></div>
-    </div>
-  </div>`;
-
-  if(l.topic){html+=`<div class="prev-section"><div class="prev-label">수업 주제</div><div class="prev-val">${l.topic}</div></div>`;}
-
-  if(r){
-    html+=`<div class="prev-section"><div class="prev-label">루틴 체크</div>`;
-    r.steps.forEach((s,i)=>{
-      const done=l.checks&&l.checks[i];
-      html+=`<div class="step-preview-row"><div class="step-tick ${done?'done':'undone'}">${done?'✓':''}</div><span style="${done?'text-decoration:line-through;color:var(--muted)':''}">${i+1}. ${s}</span></div>`;
-    });
-    const doneCount=(l.checks||[]).filter(Boolean).length;
-    const pct=r.steps.length?Math.round(doneCount/r.steps.length*100):0;
-    html+=`<div style="margin-top:6px;font-size:11px;color:var(--muted);">완료율 ${pct}% (${doneCount}/${r.steps.length})</div></div>`;
   }
 
-  if(l.note){html+=`<div class="prev-section"><div class="prev-label">메모</div><div class="prev-val" style="font-size:13px;color:var(--muted);">${l.note}</div></div>`;}
-  if(!l.topic&&!l.note&&!l.checks?.some(Boolean)){html+=`<div style="color:var(--muted);font-size:13px;text-align:center;padding:16px 0;">아직 기록이 없어요<br>수정하기를 눌러 입력하세요</div>`;}
-
-  document.getElementById('prev-content').innerHTML=html;
-  document.getElementById('prev-overlay').classList.add('open');
-}
-function closePrev(){document.getElementById('prev-overlay').classList.remove('open');}
-function prevToEdit(){
-  const{wid,cid}=parseLkey(prevKey);
-  closePrev();
-  setTimeout(()=>openDetail(prevKey,wid,cid),100);
-}
-
-/* ── DETAIL MODAL ── */
-function openDetail(k,wid,cid){
-  editKey=k;editWonId=parseInt(wid);editClassId=parseInt(cid);
-  const{date}=parseLkey(k);
-  const w=wons.find(x=>x.id===editWonId);
-  const cl=(w?.classes||[]).find(c=>c.id===editClassId);
-  const l=lessons[k]||{};
-  const d=new Date(date);
-
-  document.getElementById('dm-title').textContent=`${w?w.name:''} · ${cl?cl.age:''}`;
-  document.getElementById('dm-sub').textContent=`${d.getMonth()+1}월 ${d.getDate()}일 (${DAYS[d.getDay()]}) · ${cl?cl.time:''}`;
-  document.getElementById('dm-syms').innerHTML=SYMS.map(s=>`<button class="sym-btn${(l.icon||'📚')===s?' on':''}" onclick="pickSym(this)">${s}</button>`).join('');
-  document.getElementById('dm-topic').value=l.topic||'';
-  document.getElementById('dm-note').value=l.note||'';
-  curSt=l.status||'ready';
-  document.querySelectorAll('#dm-status-btns .st-btn').forEach(b=>{b.className=`st-btn${b.dataset.s===curSt?' on '+curSt:''}`;});
-  const r=routines[0];
-  stepChecks=l.checks?[...l.checks]:(r?r.steps.map(()=>false):[]);
-  stepNotes=l.stepNotes?[...l.stepNotes]:(r?r.steps.map(()=>''):[]);
-  document.getElementById('dm-rtn').innerHTML=r?r.steps.map((s,i)=>`
-    <div class="rtn-item">
-      <div class="rchk${stepChecks[i]?' done':''}" onclick="toggleRchk(${i})" id="rc${i}">${stepChecks[i]?'✓':''}</div>
-      <div style="flex:1;">
-        <div class="rchk-txt${stepChecks[i]?' done':''}" id="rt${i}">${i+1}. ${s}</div>
-        <input class="step-note-in" placeholder="메모..." value="${stepNotes[i]||''}" oninput="stepNotes[${i}]=this.value" />
-      </div>
-    </div>`).join(''):'<div style="color:var(--muted);font-size:12px;">설정에서 루틴을 추가하세요</div>';
-  document.getElementById('detail-overlay').classList.add('open');
-}
-function openDetailNew(dateStr){
-  if(!wons.length){alert('설정에서 원을 먼저 추가하세요!');return;}
-  const w=wons[0];const cl=(w.classes||[])[0];
-  if(!cl){alert('원에 반을 먼저 추가하세요!');return;}
-  openDetail(lkey(dateStr,w.id,cl.id),w.id,cl.id);
-}
-function pickSym(btn){document.querySelectorAll('.sym-btn').forEach(b=>b.classList.remove('on'));btn.classList.add('on');}
-function setSt(s){curSt=s;document.querySelectorAll('#dm-status-btns .st-btn').forEach(b=>{b.className=`st-btn${b.dataset.s===s?' on '+s:''}`;});}
-function toggleRchk(i){
-  stepChecks[i]=!stepChecks[i];
-  const rc=document.getElementById(`rc${i}`),rt=document.getElementById(`rt${i}`);
-  rc.className=`rchk${stepChecks[i]?' done':''}`;rc.textContent=stepChecks[i]?'✓':'';
-  rt.className=`rchk-txt${stepChecks[i]?' done':''}`;
-}
-function saveLesson(){
-  const s=document.querySelector('.sym-btn.on');
-  lessons[editKey]={icon:s?s.textContent:'📚',topic:document.getElementById('dm-topic').value,note:document.getElementById('dm-note').value,status:curSt,checks:[...stepChecks],stepNotes:[...stepNotes]};
-  closeDetail();renderWeekly();renderMonthly();renderStats();autoSave();
-  if(document.getElementById('pg-hist').classList.contains('on'))renderHistPage();
-}
-function closeDetail(){document.getElementById('detail-overlay').classList.remove('open');}
-
-/* ── STATS ── */
-function renderStats(){
-  const months=['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
-  document.getElementById('stat-tabs').innerHTML=months.map((mn,i)=>`<button class="mtab${i===statMon?' on':''}" onclick="statMon=${i};renderStats()">${mn}</button>`).join('');
-  const year=2026,m=statMon,dim=new Date(year,m+1,0).getDate();
-  let total=0,done=0,can=0,rtnT=0,rtnD=0;
-  const wonCnts={};wons.forEach(w=>wonCnts[w.id]=0);
-  for(let d=1;d<=dim;d++){
-    const date=new Date(year,m,d),dow=date.getDay();
-    wons.filter(w=>w.days.includes(dow)).forEach(w=>{
-      (w.classes||[]).forEach(cl=>{
-        total++;
-        const l=lessons[lkey(dk(date),w.id,cl.id)];
-        if(l){wonCnts[w.id]=(wonCnts[w.id]||0)+1;if(l.status==='done')done++;if(l.status==='cancel')can++;if(l.checks)l.checks.forEach(c=>{rtnT++;if(c)rtnD++;});}
+  function safePlay(a) {
+    try {
+      var p = a.play();
+      if (p && p.catch) p.catch(function (err) {
+        if (err && err.name === "NotAllowedError") setStatus("TAP PLAY SOUND", false);
+        /* AbortError (interrupted by a new month) is normal → ignore */
       });
-    });
+    } catch (e) {}
   }
-  document.getElementById('stat-summary').innerHTML=`
-    <div class="sc"><div class="sc-lb">이번달 예정</div><div class="sc-val">${total}</div><div class="sc-sub">회 수업</div></div>
-    <div class="sc"><div class="sc-lb">완료 기록</div><div class="sc-val">${done}</div><div class="sc-sub">회</div></div>
-    <div class="sc"><div class="sc-lb">취소</div><div class="sc-val">${can}</div><div class="sc-sub">회</div></div>
-    <div class="sc"><div class="sc-lb">루틴 완료율</div><div class="sc-val">${rtnT?Math.round(rtnD/rtnT*100):0}%</div><div class="sc-sub">${rtnD}/${rtnT}</div></div>`;
-  const mx=Math.max(1,...Object.values(wonCnts));
-  document.getElementById('stat-bars').innerHTML=wons.map(w=>`
-    <div class="bar-row">
-      <div class="bar-lb">${w.name}</div>
-      <div class="bar-tr"><div class="bar-fi" style="width:${Math.round((wonCnts[w.id]||0)/mx*100)}%;background:${w.color};"></div></div>
-      <div class="bar-ct">${wonCnts[w.id]||0}</div>
-    </div>`).join('')||'<div style="color:var(--muted);font-size:12px;">수업 기록을 입력하면 나타납니다</div>';
-  const r=routines[0];
-  if(r){
-    const sd=Array(r.steps.length).fill(0),st=Array(r.steps.length).fill(0);
-    for(let d=1;d<=dim;d++){const date=new Date(year,m,d),dow=date.getDay();wons.filter(w=>w.days.includes(dow)).forEach(w=>{(w.classes||[]).forEach(cl=>{const l=lessons[lkey(dk(date),w.id,cl.id)];if(l&&l.checks)l.checks.forEach((c,i)=>{st[i]++;if(c)sd[i]++;});});});}
-    const mx2=Math.max(1,...st);
-    document.getElementById('stat-rtn').innerHTML=r.steps.map((s,i)=>`
-      <div class="bar-row">
-        <div class="bar-lb">${i+1}. ${s.length>10?s.slice(0,10)+'…':s}</div>
-        <div class="bar-tr"><div class="bar-fi" style="width:${Math.round((sd[i]||0)/mx2*100)}%;background:var(--c3);"></div></div>
-        <div class="bar-ct">${st[i]?Math.round((sd[i]||0)/st[i]*100):0}%</div>
-      </div>`).join('');
-  }else{document.getElementById('stat-rtn').innerHTML='<div style="color:var(--muted);font-size:12px;">루틴을 설정하면 나타납니다</div>';}
-}
 
-/* ── HISTORY ── */
-function renderHistPage(){
-  if(!histWonId&&wons.length)histWonId=wons[0].id;
-  // won selector
-  document.getElementById('wsel-row').innerHTML=wons.map(w=>`
-    <button class="wsel${histWonId===w.id?' on':''}" style="border-left-color:${w.color}" onclick="histWonId=${w.id};histClassId=null;renderHistPage()">${w.name}</button>`).join('');
-  // class selector
-  const w=wons.find(x=>x.id===histWonId);
-  const classes=w?w.classes||[]:[];
-  if(!histClassId&&classes.length)histClassId=classes[0].id;
-  document.getElementById('class-sel-row').innerHTML=classes.map(cl=>`
-    <button class="wsel${histClassId===cl.id?' on':''}" style="border-left-color:${w.color}88;font-size:11px;" onclick="histClassId=${cl.id};renderHistPage()">${cl.age||'반'} ${cl.time}</button>`).join('');
+  function stopAll() {
+    [bg, fx].forEach(function (a) { try { a.pause(); a.currentTime = 0; } catch (e) {} });
+    if (duckTimer) { clearTimeout(duckTimer); duckTimer = null; }
+    bg.volume = volume;
+    updateEq();
+  }
 
-  // collect lessons for this won+class
-  const entries=[];
-  Object.keys(lessons).sort().reverse().forEach(k=>{
-    const p=parseLkey(k);
-    if(p.wonId===histWonId&&p.classId===histClassId){
-      const l=lessons[k];
-      if(l&&(l.topic||l.note||(l.icon&&l.icon!=='📚')))entries.push({date:p.date,l,k});
+  function loadMonthSound(m) {
+    currentSrc = AUD + m.snd;
+    bgMissing = false;
+    try { bg.pause(); } catch (e) {}
+    bg.loop = loopOn;
+    bg.volume = volume;
+    bg.src = currentSrc;
+    try { bg.load(); } catch (e) {}
+  }
+
+  function playMonthSound(fromStart) {
+    if (!audioUnlocked || !currentSrc) return;
+    if (bgMissing) { setStatus("Audio file not found", true); return; }
+    try { fx.pause(); } catch (e) {}
+    if (fromStart) { try { bg.currentTime = 0; } catch (e) {} }
+    bg.loop = loopOn;
+    bg.volume = volume;
+    safePlay(bg);
+  }
+
+  function playCorrect() {
+    if (!audioUnlocked) return;
+    try { fx.pause(); fx.currentTime = 0; } catch (e) {}
+    fx.src = CORRECT_SOUND;
+    fx.volume = Math.min(1, volume * 0.85);
+    // duck the month sound so the two never get too loud together
+    if (!bg.paused) {
+      bg.volume = volume * 0.3;
+      if (duckTimer) clearTimeout(duckTimer);
+      duckTimer = setTimeout(function () { bg.volume = volume; duckTimer = null; }, 1400);
     }
+    safePlay(fx);
+  }
+
+  bg.addEventListener("error", function () {
+    if (!bg.src || bg.src.indexOf("data:") === 0) return;
+    bgMissing = true; try { bg.pause(); } catch (e) {} updateEq(); setStatus("Audio file not found", true);
   });
-  const wonMemos=((memos[`${histWonId}_${histClassId}`])||[]).map(m=>({...m,isMemo:true}));
-  const all=[...entries,...wonMemos].sort((a,b)=>(b.date||b.ts||'').localeCompare(a.date||a.ts||''));
+  fx.addEventListener("error", function () {
+    if (!fx.src || fx.src.indexOf("data:") === 0) return;
+    try { fx.pause(); } catch (e) {}
+    setStatus("Audio file not found", true);
+  });
+  ["playing", "pause", "ended"].forEach(function (ev) { bg.addEventListener(ev, updateEq); });
 
-  if(!all.length){document.getElementById('hist-list').innerHTML=`<div class="empty">아직 기록이 없어요 🐱<br>주간 캘린더에서 수업 후 입력해보세요</div>`;return;}
-  document.getElementById('hist-list').innerHTML=all.map(item=>{
-    if(item.isMemo)return `<div class="hist-item" style="border-left-color:${w?w.color:'var(--line)'}"><div class="hist-date">📌 ${item.ts}</div><div class="hist-note">${item.text}</div></div>`;
-    const l=item.l,d=new Date(item.date);
-    const sc=l.status||'ready';
-    const done=(l.checks||[]).filter(Boolean).length;
-    const total=routines[0]?routines[0].steps.length:0;
-    return `<div class="hist-item" style="border-left-color:${w?w.color:'var(--line)'};cursor:pointer" onclick="openDetail('${item.k}','${parseLkey(item.k).wonId}','${parseLkey(item.k).classId}')">
-      <div class="hist-date">${d.getMonth()+1}월 ${d.getDate()}일 (${DAYS[d.getDay()]}) <span class="sbadge ${sc}">${SL[sc]}</span>${total?` <span style="font-size:10px;color:var(--muted);">루틴 ${done}/${total}</span>`:''}</div>
-      <div class="hist-topic">${l.icon||'📚'} ${l.topic||'(제목 없음)'}</div>
-      ${l.note?`<div class="hist-note">${l.note}</div>`:''}
-      ${l.checks&&l.checks.some(Boolean)?`<div class="hist-tags">${(routines[0]?.steps||[]).filter((_,i)=>l.checks[i]).map(s=>`<span class="htag">✓ ${s.length>12?s.slice(0,12)+'…':s}</span>`).join('')}</div>`:''}
-    </div>`;
-  }).join('');
-}
-function addMemo(){
-  const inp=document.getElementById('memo-in'),text=inp.value.trim();
-  if(!text||!histWonId)return;
-  const mk=`${histWonId}_${histClassId}`;
-  if(!memos[mk])memos[mk]=[];
-  const now=new Date();
-  memos[mk].unshift({text,ts:`${now.getMonth()+1}/${now.getDate()} ${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}`});
-  inp.value='';autoSave();renderHistPage();
-}
+  function updateEq() {
+    var on = !bg.paused && !bg.ended && !bg.error && !bgMissing && bg.src.indexOf("data:") !== 0;
+    $("eq").classList.toggle("playing", on);
+    if (on) setStatus("PLAYING", false);
+    else if (!bgMissing) setStatus(bg.ended ? "FINISHED" : "STOPPED", false);
+  }
+  function setStatus(txt, err) {
+    var s = $("statusText"); s.textContent = txt; s.classList.toggle("err", !!err);
+  }
 
-/* ── NAV ── */
-function nav(id){
-  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('on'));
-  document.querySelectorAll('.bi').forEach(b=>b.classList.remove('on'));
-  document.getElementById(`pg-${id}`).classList.add('on');
-  const map={setup:0,weekly:1,monthly:2,stats:3,hist:4};
-  document.querySelectorAll('.bi')[map[id]].classList.add('on');
-  if(id==='weekly')renderWeekly();
-  if(id==='monthly')renderMonthly();
-  if(id==='stats')renderStats();
-  if(id==='hist')renderHistPage();
-}
+  /* =====================================================
+     UI BUILD
+     ===================================================== */
+  var monthsNav = $("months");
+  MONTHS.forEach(function (m, i) {
+    var b = el("button", "month-btn"); b.type = "button";
+    b.appendChild(el("span", "num", String(i + 1)));
+    b.appendChild(el("span", "abbr", m.abbr));
+    var d = el("span", "dot"); d.style.background = SEASONS[m.season].s1; b.appendChild(d);
+    b.setAttribute("aria-label", (i + 1) + " " + m.abbr);
+    b.addEventListener("click", function () { selectMonth(i); });
+    monthsNav.appendChild(b);
+  });
 
-// init
-(function(){
-  const loaded=loadAll();
-  if(!loaded)initDefaults();
-  else renderSetup();
-  renderAlarmSettings();
-  renderWeekly();renderMonthly();renderStats();
-  scheduleAlarmCheck();
+  // little gallery strip on the start screen (uses the same images, unchanged)
+  var strip = $("startStrip");
+  MONTHS.forEach(function (m) {
+    var im = new Image(); im.src = IMG + m.img; im.alt = "";
+    im.onerror = function () { im.style.visibility = "hidden"; };
+    strip.appendChild(im);
+  });
+
+  /* =====================================================
+     STATE
+     ===================================================== */
+  var cur = 0;
+  var mode = "narr";      // "narr" | "q"
+  var step = 0;
+  var revealed = false;
+  var token = 0;          // guards against fast repeated clicks
+
+  var artImg = $("artImg");
+
+  function applySeason(season) {
+    var c = SEASONS[season], r = document.documentElement.style;
+    r.setProperty("--s1", c.s1); r.setProperty("--s2", c.s2); r.setProperty("--s-ink", c.ink);
+  }
+
+  function selectMonth(i) {
+    i = (i + 12) % 12;
+    var my = ++token;
+    cur = i;
+    var m = MONTHS[i];
+
+    // 1) stop every sound that is playing
+    stopAll();
+
+    // 2) artwork fades in
+    $("imgError").classList.remove("show");
+    artImg.classList.remove("show");
+    artImg.alt = m.title + " by " + m.artist;
+    var played = false;
+    function afterImage(ok) {
+      if (my !== token) return;            // user already moved to another month
+      if (ok) requestAnimationFrame(function () { artImg.classList.add("show"); });
+      if (!played) {                        // 3) play the month sound once
+        played = true;
+        playMonthSound(true);
+      }
+    }
+    artImg.onload = function () { afterImage(true); };
+    artImg.onerror = function () {
+      if (my !== token) return;
+      $("imgErrorName").textContent = IMG + m.img;
+      $("imgError").classList.add("show");
+      afterImage(false);
+    };
+    loadMonthSound(m);
+    artImg.src = IMG + m.img;
+    if (artImg.complete && artImg.naturalWidth) afterImage(true);
+    setTimeout(function () { afterImage(!!artImg.naturalWidth); }, 1500);  // safety net for slow devices
+
+    // month buttons
+    Array.prototype.forEach.call(monthsNav.children, function (b, k) { b.classList.toggle("active", k === i); });
+
+    // 4) month, season, artist, artwork
+    applySeason(m.season);
+    $("monthTitle").textContent = (i + 1) + " · " + m.name;
+    $("seasonChip").textContent = m.season;
+    fitTitle();
+    $("artTitle").textContent = m.title;
+    $("artArtist").textContent = m.artist;
+
+    // 5) narration + questions
+    mode = "narr"; step = 0; revealed = false;
+    var p = $("panel"); p.classList.remove("swap"); void p.offsetWidth; p.classList.add("swap");
+    render();
+
+    // preload neighbours for smooth navigation
+    [i + 1, i - 1].forEach(function (k) { var im = new Image(); im.src = IMG + MONTHS[(k + 12) % 12].img; });
+  }
+
+  /* ---------- Narration / Questions card ---------- */
+  function render() {
+    var m = MONTHS[cur];
+    var body = $("cardBody"), foot = $("cardFoot"), dots = $("dots");
+    body.innerHTML = ""; foot.innerHTML = ""; dots.innerHTML = "";
+    $("tabNarr").classList.toggle("on", mode === "narr");
+    $("tabQ").classList.toggle("on", mode === "q");
+
+    var list = mode === "narr" ? m.narration : m.questions;
+    list.forEach(function (_, k) { var d = el("i"); if (k === step) d.className = "on"; else if (k < step) d.className = "done"; dots.appendChild(d); });
+
+    if (mode === "narr") {
+      $("cardKind").textContent = "NARRATION";
+      body.appendChild(el("div", "sentence anim", m.narration[step]));
+
+      var back = el("button", "foot-btn", "◀ BACK"); back.type = "button";
+      back.disabled = step === 0;
+      back.onclick = function () { if (step > 0) { step--; render(); } };
+      var counter = el("span", "counter", (step + 1) + " / " + m.narration.length);
+      var last = step === m.narration.length - 1;
+      var next = el("button", "foot-btn primary", last ? "↻ FROM THE START" : "NEXT SENTENCE ▶"); next.type = "button";
+      next.onclick = function () { step = last ? 0 : step + 1; render(); };
+      foot.appendChild(back); foot.appendChild(counter); foot.appendChild(next);
+    } else {
+      $("cardKind").textContent = "QUESTION " + (step + 1);
+      var q = m.questions[step];
+      body.appendChild(el("div", "question anim", q[0]));
+      var slot = el("div", "answer-slot");
+      if (revealed) {
+        slot.appendChild(el("div", "answer", q[1]));   // answer text only exists after SHOW ANSWER
+      } else {
+        var sa = el("button", "show-answer", "SHOW ANSWER"); sa.type = "button";
+        sa.onclick = revealAnswer;
+        slot.appendChild(sa);
+      }
+      body.appendChild(slot);
+
+      var backQ = el("button", "foot-btn", "◀ BACK"); backQ.type = "button";
+      backQ.disabled = step === 0;
+      backQ.onclick = function () { if (step > 0) { step--; revealed = false; render(); } };
+      var counterQ = el("span", "counter", (step + 1) + " / " + m.questions.length);
+      var lastQ = step === m.questions.length - 1;
+      var nextQ = el("button", "foot-btn primary", lastQ ? "↻ FROM THE START" : "NEXT QUESTION ▶"); nextQ.type = "button";
+      nextQ.onclick = function () { step = lastQ ? 0 : step + 1; revealed = false; render(); };
+      foot.appendChild(backQ); foot.appendChild(counterQ); foot.appendChild(nextQ);
+    }
+  }
+
+  function revealAnswer() {
+    if (revealed) return;
+    revealed = true;
+    render();
+    playCorrect();
+    sparkle();
+  }
+
+  function sparkle() {
+    var slot = document.querySelector(".answer-slot");
+    if (!slot) return;
+    var b = el("div", "burst");
+    var chars = ["✦", "★", "✧", "✦", "★", "✧", "✦", "★", "✧", "✦"];
+    chars.forEach(function (c, k) {
+      var s = el("span", null, c);
+      var ang = (k / chars.length) * Math.PI * 2 + Math.random() * 0.4;
+      var dist = 150 + Math.random() * 90;
+      s.style.setProperty("--dx", Math.cos(ang) * dist + "px");
+      s.style.setProperty("--dy", Math.sin(ang) * dist * 0.6 + "px");
+      s.style.fontSize = (24 + Math.random() * 20) + "px";
+      b.appendChild(s);
+    });
+    slot.appendChild(b);
+    setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, 850);   // < 1 second
+  }
+
+  $("tabNarr").onclick = function () { if (mode !== "narr") { mode = "narr"; step = 0; revealed = false; render(); } };
+  $("tabQ").onclick = function () { if (mode !== "q") { mode = "q"; step = 0; revealed = false; render(); } };
+
+  /* ---------- Sound controls ---------- */
+  $("playBtn").onclick = function () {
+    if (!audioUnlocked) unlockAudio();
+    if (bgMissing) { setStatus("Audio file not found", true); return; }
+    if (bg.paused) playMonthSound(bg.ended);   // resume, or restart if it already finished
+  };
+  $("stopBtn").onclick = function () { stopAll(); };
+  $("replayBtn").onclick = function () {
+    if (!audioUnlocked) unlockAudio();
+    try { fx.pause(); } catch (e) {}
+    playMonthSound(true);
+  };
+  $("loopBtn").onclick = function () {
+    loopOn = !loopOn; bg.loop = loopOn;
+    this.textContent = loopOn ? "LOOP ON" : "LOOP OFF";
+    this.classList.toggle("loop-on", loopOn);
+  };
+  var volEl = $("vol");
+  function onVol() {
+    volume = Number(volEl.value) / 100;
+    $("volNum").textContent = volEl.value + "%";
+    volEl.style.setProperty("--p", volEl.value + "%");
+    if (!duckTimer) bg.volume = volume;
+    fx.volume = Math.min(1, volume * 0.85);
+  }
+  volEl.addEventListener("input", onVol); onVol();
+
+  /* ---------- Navigation ---------- */
+  $("prevBtn").onclick = function () { selectMonth(cur - 1); };
+  $("nextBtn").onclick = function () { selectMonth(cur + 1); };
+
+  var started = false;
+  function goStart() {
+    stopAll();
+    token++;
+    $("startScreen").classList.remove("hidden");
+    started = false;
+  }
+  $("homeBtn").onclick = goStart;
+
+  $("startBtn").onclick = function () {
+    unlockAudio();                          // audio is enabled only after START
+    $("startScreen").classList.add("hidden");
+    started = true;
+    selectMonth(cur);
+  };
+
+  /* ---------- Full screen ---------- */
+  function isFs() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  $("fsBtn").onclick = function () {
+    var d = document.documentElement;
+    try {
+      if (!isFs()) { (d.requestFullscreen || d.webkitRequestFullscreen).call(d); }
+      else { (document.exitFullscreen || document.webkitExitFullscreen).call(document); }
+    } catch (e) {}
+  };
+  function fsChange() { $("fsLabel").innerHTML = isFs() ? "EXIT<br>FULL" : "FULL<br>SCREEN"; setTimeout(fit, 120); }
+  document.addEventListener("fullscreenchange", fsChange);
+  document.addEventListener("webkitfullscreenchange", fsChange);
+
+  /* ---------- Keyboard ---------- */
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" || e.key === "Esc") { if (started) goStart(); return; }
+    if (!started) { if (e.key === "Enter") $("startBtn").click(); return; }
+    if (e.key === "ArrowLeft") { e.preventDefault(); selectMonth(cur - 1); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); selectMonth(cur + 1); }
+  });
+
+  /* ---------- Stop all sound when the app is hidden / closed ---------- */
+  document.addEventListener("visibilitychange", function () { if (document.hidden) stopAll(); });
+  window.addEventListener("pagehide", stopAll);
+  window.addEventListener("beforeunload", stopAll);
 })();
 </script>
+</body>
 </html>
